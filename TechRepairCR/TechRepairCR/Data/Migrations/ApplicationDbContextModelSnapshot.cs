@@ -316,6 +316,28 @@ namespace TechRepairCR.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("TiposServicio");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Nombre = "Diagnóstico"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Nombre = "Reparación de hardware"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Nombre = "Reparación de software"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Nombre = "Mantenimiento preventivo"
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
