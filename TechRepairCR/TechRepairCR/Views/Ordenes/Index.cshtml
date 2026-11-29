@@ -1,0 +1,77 @@
+@{
+    ViewData["Title"] = "Órdenes de servicio";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Órdenes de servicio</h1>
+    <a asp-action="Create" class="btn btn-primary">Nueva orden</a>
+</div>
+
+<div id="ordenes-alertas"></div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card text-center border-secondary">
+            <div class="card-body">
+                <div class="text-muted">Pendiente</div>
+                <div class="display-6" id="contador-Pendiente">0</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center border-warning">
+            <div class="card-body">
+                <div class="text-muted">En reparación</div>
+                <div class="display-6" id="contador-EnReparacion">0</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center border-info">
+            <div class="card-body">
+                <div class="text-muted">Reparado</div>
+                <div class="display-6" id="contador-Reparado">0</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center border-success">
+            <div class="card-body">
+                <div class="text-muted">Entregado</div>
+                <div class="display-6" id="contador-Entregado">0</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <label for="filtro-estado" class="form-label">Filtrar por estado</label>
+        <select id="filtro-estado" class="form-select">
+            <option value="">Todos</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="EnReparacion">En reparación</option>
+            <option value="Reparado">Reparado</option>
+            <option value="Entregado">Entregado</option>
+        </select>
+    </div>
+</div>
+
+<table class="table table-striped table-hover align-middle">
+    <thead>
+        <tr>
+            <th>Equipo</th>
+            <th>Cliente</th>
+            <th>Costo</th>
+            <th>Estado</th>
+            <th class="text-end">Acción</th>
+        </tr>
+    </thead>
+    <tbody id="ordenes-tbody">
+        <tr><td colspan="5" class="text-center text-muted">Cargando órdenes...</td></tr>
+    </tbody>
+</table>
+
+@section Scripts {
+    <script src="~/js/ordenes.js" asp-append-version="true"></script>
+}

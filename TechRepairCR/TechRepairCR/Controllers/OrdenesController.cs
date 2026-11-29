@@ -15,6 +15,12 @@ namespace TechRepairCR.Controllers
         IClienteService clienteService,
         ITipoServicioRepository tipoServicioRepository) : Controller
     {
+        // GET: Ordenes
+        public IActionResult Index()
+        {
+            return View();
+        }
+
         // GET: Ordenes/Create
         public async Task<IActionResult> Create()
         {
