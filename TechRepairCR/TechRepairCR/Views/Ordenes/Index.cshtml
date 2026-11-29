@@ -2,7 +2,7 @@
     ViewData["Title"] = "Órdenes de servicio";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h3 mb-0">Órdenes de servicio</h1>
     <a asp-action="Create" class="btn btn-primary">Nueva orden</a>
 </div>
@@ -11,34 +11,34 @@
 
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
-        <div class="card text-center border-secondary">
+        <div class="card stat">
             <div class="card-body">
-                <div class="text-muted">Pendiente</div>
-                <div class="display-6" id="contador-Pendiente">0</div>
+                <div class="stat-label"><span class="estado-dot estado-dot--pendiente"></span>Pendiente</div>
+                <div class="stat-value" id="contador-Pendiente">0</div>
             </div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="card text-center border-warning">
+        <div class="card stat">
             <div class="card-body">
-                <div class="text-muted">En reparación</div>
-                <div class="display-6" id="contador-EnReparacion">0</div>
+                <div class="stat-label"><span class="estado-dot estado-dot--en-reparacion"></span>En reparación</div>
+                <div class="stat-value" id="contador-EnReparacion">0</div>
             </div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="card text-center border-info">
+        <div class="card stat">
             <div class="card-body">
-                <div class="text-muted">Reparado</div>
-                <div class="display-6" id="contador-Reparado">0</div>
+                <div class="stat-label"><span class="estado-dot estado-dot--reparado"></span>Reparado</div>
+                <div class="stat-value" id="contador-Reparado">0</div>
             </div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="card text-center border-success">
+        <div class="card stat">
             <div class="card-body">
-                <div class="text-muted">Entregado</div>
-                <div class="display-6" id="contador-Entregado">0</div>
+                <div class="stat-label"><span class="estado-dot estado-dot--entregado"></span>Entregado</div>
+                <div class="stat-value" id="contador-Entregado">0</div>
             </div>
         </div>
     </div>
@@ -57,20 +57,83 @@
     </div>
 </div>
 
-<table class="table table-striped table-hover align-middle">
-    <thead>
-        <tr>
-            <th>Equipo</th>
-            <th>Cliente</th>
-            <th>Costo</th>
-            <th>Estado</th>
-            <th class="text-end">Acción</th>
-        </tr>
-    </thead>
-    <tbody id="ordenes-tbody">
-        <tr><td colspan="5" class="text-center text-muted">Cargando órdenes...</td></tr>
-    </tbody>
-</table>
+<div class="table-responsive table-surface">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Equipo</th>
+                <th>Cliente</th>
+                <th>Costo</th>
+                <th>Estado</th>
+                <th class="text-end">Acción</th>
+            </tr>
+        </thead>
+        <tbody id="ordenes-tbody">
+            <tr><td colspan="5" class="text-center text-muted">Cargando órdenes</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="modal fade" id="orden-editar-modal" tabindex="-1" aria-labelledby="orden-editar-titulo" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content" id="form-editar-orden" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="orden-editar-titulo">Editar orden</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div id="editar-alertas"></div>
+
+                <div class="mb-3">
+                    <div class="form-label">Cliente</div>
+                    <div id="editar-cliente"></div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-label">Tipo de servicio</div>
+                    <div id="editar-tipo"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="editar-equipo" class="form-label">Equipo</label>
+                    <input id="editar-equipo" class="form-control" maxlength="150" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="editar-descripcion" class="form-label">Descripción del problema</label>
+                    <textarea id="editar-descripcion" class="form-control" rows="4" maxlength="1000" required></textarea>
+                </div>
+
+                <div class="mb-0">
+                    <label for="editar-costo" class="form-label">Costo estimado</label>
+                    <input id="editar-costo" class="form-control" type="number" step="0.01" min="0.01" required />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="editar-guardar">Guardar cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade" id="orden-eliminar-modal" tabindex="-1" aria-labelledby="orden-eliminar-titulo" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="orden-eliminar-titulo">Eliminar orden</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                ¿Está seguro de que desea eliminar la orden de <strong id="eliminar-equipo"></strong>? Esta acción no se puede deshacer.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" id="eliminar-confirmar">Eliminar</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 @section Scripts {
     <script src="~/js/ordenes.js" asp-append-version="true"></script>

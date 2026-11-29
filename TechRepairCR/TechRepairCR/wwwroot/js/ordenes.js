@@ -3,6 +3,11 @@ $(function () {
 
     var apiUrl = '/api/ordenes';
     var ordenes = [];
+    var ordenEditandoId = null;
+    var ordenEliminandoId = null;
+
+    var modalEditar = bootstrap.Modal.getOrCreateInstance($('#orden-editar-modal')[0]);
+    var modalEliminar = bootstrap.Modal.getOrCreateInstance($('#orden-eliminar-modal')[0]);
 
     var estados = {
         Pendiente: { texto: 'Pendiente', badge: 'bg-secondary' },
@@ -11,7 +16,7 @@ $(function () {
         Entregado: { texto: 'Entregado', badge: 'bg-success' }
     };
 
-    var formatoMoneda = new Intl.NumberFormat('es-CR', { style: 'currency', currency: 'CRC' });
+    var formatoMoneda = new Intl.NumberFormat('es-CR', { style: 'currency', currency: 'CRC', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
     function mostrarAlerta(tipo, mensaje) {
         var $alerta = $('<div class="alert alert-dismissible fade show" role="alert"></div>')
@@ -59,12 +64,24 @@ $(function () {
             $fila.append($('<td></td>').append($('<span class="badge"></span>').addClass(info.badge).text(info.texto)));
 
             var $accion = $('<td class="text-end"></td>');
+            var $botones = $('<div class="d-inline-flex gap-1"></div>');
             if (orden.estado !== 'Entregado') {
-                $accion.append(
+                $botones.append(
                     $('<button type="button" class="btn btn-sm btn-outline-primary btn-avanzar">Avanzar estado</button>')
                         .attr('data-id', orden.id)
                 );
             }
+            $botones.append(
+                $('<button type="button" class="btn btn-sm btn-quiet btn-editar">Editar</button>')
+                    .attr('data-id', orden.id)
+            );
+            if (orden.estado === 'Pendiente') {
+                $botones.append(
+                    $('<button type="button" class="btn btn-sm btn-quiet-danger btn-eliminar">Eliminar</button>')
+                        .attr('data-id', orden.id)
+                );
+            }
+            $accion.append($botones);
             $fila.append($accion);
             $tbody.append($fila);
         });
@@ -97,6 +114,89 @@ $(function () {
             .fail(function (xhr) {
                 $boton.prop('disabled', false);
                 mostrarAlerta('danger', mensajeDeError(xhr));
+                cargarOrdenes();
+            });
+    });
+
+    function buscarOrden(id) {
+        return ordenes.filter(function (o) { return o.id === id; })[0];
+    }
+
+    $('#ordenes-tbody').on('click', '.btn-editar', function () {
+        var orden = buscarOrden(Number($(this).data('id')));
+        if (!orden) { return; }
+
+        ordenEditandoId = orden.id;
+        $('#editar-alertas').empty();
+        $('#editar-cliente').text(orden.clienteNombre || '');
+        $('#editar-tipo').text(orden.tipoServicioNombre || '');
+        $('#editar-equipo').val(orden.equipo);
+        $('#editar-descripcion').val(orden.descripcionProblema);
+        $('#editar-costo').val(orden.costoEstimado);
+        modalEditar.show();
+    });
+
+    $('#form-editar-orden').on('submit', function (e) {
+        e.preventDefault();
+        if (!this.reportValidity()) { return; }
+
+        var orden = buscarOrden(ordenEditandoId);
+        if (!orden) { return; }
+
+        var datos = {
+            clienteId: orden.clienteId,
+            tipoServicioId: orden.tipoServicioId,
+            equipo: $('#editar-equipo').val().trim(),
+            descripcionProblema: $('#editar-descripcion').val().trim(),
+            costoEstimado: parseFloat($('#editar-costo').val())
+        };
+
+        var $guardar = $('#editar-guardar').prop('disabled', true);
+
+        $.ajax({
+            url: apiUrl + '/' + encodeURIComponent(ordenEditandoId),
+            method: 'PUT',
+            contentType: 'application/json',
+            data: JSON.stringify(datos),
+            dataType: 'json'
+        })
+            .done(function () {
+                modalEditar.hide();
+                mostrarAlerta('success', 'La orden se actualizó correctamente.');
+                cargarOrdenes();
+            })
+            .fail(function (xhr) {
+                $('#editar-alertas').empty().append(
+                    $('<div class="alert alert-danger" role="alert"></div>').text(mensajeDeError(xhr))
+                );
+            })
+            .always(function () {
+                $guardar.prop('disabled', false);
+            });
+    });
+
+    $('#ordenes-tbody').on('click', '.btn-eliminar', function () {
+        var orden = buscarOrden(Number($(this).data('id')));
+        if (!orden) { return; }
+
+        ordenEliminandoId = orden.id;
+        $('#eliminar-equipo').text(orden.equipo);
+        modalEliminar.show();
+    });
+
+    $('#eliminar-confirmar').on('click', function () {
+        var $confirmar = $(this).prop('disabled', true);
+
+        $.ajax({ url: apiUrl + '/' + encodeURIComponent(ordenEliminandoId), method: 'DELETE', dataType: 'json' })
+            .done(function () {
+                mostrarAlerta('success', 'La orden se eliminó correctamente.');
+            })
+            .fail(function (xhr) {
+                mostrarAlerta('danger', mensajeDeError(xhr));
+            })
+            .always(function () {
+                $confirmar.prop('disabled', false);
+                modalEliminar.hide();
                 cargarOrdenes();
             });
     });
